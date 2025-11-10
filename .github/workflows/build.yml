@@ -17,8 +17,8 @@ jobs:
       uses: actions/checkout@v4
 
     - name: Select Xcode Version
-      # 确保使用正确的 Xcode 版本
-      run: sudo xcode-select -s /Applications/Xcode_15.0.app/Contents/Developer # 假设使用 Xcode 15.0
+      # 使用 xcode-select 默认路径，通常指向最新的稳定版本
+      run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
     - name: Install Dependencies (Optional, if using CocoaPods/Swift Package Manager)
       # 如果项目使用了依赖管理工具，需要在此处安装
