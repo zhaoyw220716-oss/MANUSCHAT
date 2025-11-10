@@ -1,0 +1,62 @@
+name: Build iOS IPA for AltStore
+
+on:
+  # 当代码推送到 main 分支时触发
+  push:
+    branches: [ main ]
+  # 允许手动触发
+  workflow_dispatch:
+
+jobs:
+  build:
+    # 使用 macOS 运行器，因为只有 macOS 才能编译 iOS 应用
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Select Xcode Version
+      # 确保使用正确的 Xcode 版本
+      run: sudo xcode-select -s /Applications/Xcode_15.0.app/Contents/Developer # 假设使用 Xcode 15.0
+
+    - name: Install Dependencies (Optional, if using CocoaPods/Swift Package Manager)
+      # 如果项目使用了依赖管理工具，需要在此处安装
+      run: |
+        # 例如：pod install
+
+    - name: Build and Archive App
+      # 使用 xcodebuild 命令进行编译和归档
+      run: |
+        # 替换 YOUR_PROJECT_NAME 为您的项目名称 (例如 ManusChat)
+        # 替换 YOUR_SCHEME_NAME 为您的 Scheme 名称 (通常与项目名称相同)
+        PROJECT_NAME="ManusChat"
+        SCHEME_NAME="ManusChat"
+        
+        # 1. 清理并构建项目
+        xcodebuild clean build \
+          -project "$PROJECT_NAME.xcodeproj" \
+          -scheme "$SCHEME_NAME" \
+          -configuration Release \
+          -sdk iphoneos \
+          -destination 'generic/platform=iOS' \
+          CODE_SIGNING_ALLOWED=NO \
+          CODE_SIGNING_REQUIRED=NO
+          
+        # 2. 创建 Payload 目录
+        mkdir -p Payload
+        
+        # 3. 复制 .app 文件到 Payload 目录
+        # 假设 .app 文件位于 build/Release-iphoneos/
+        cp -R "build/Release-iphoneos/$PROJECT_NAME.app" Payload/
+        
+        # 4. 压缩 Payload 目录生成 .ipa 文件
+        zip -r "$PROJECT_NAME.ipa" Payload
+        
+    - name: Upload IPA artifact
+      # 将生成的 .ipa 文件作为构建产物上传
+      uses: actions/upload-artifact@v4
+      with:
+        name: ManusChat-IPA
+        path: ManusChat.ipa
+        retention-days: 7 # 保留 7 天
